@@ -1,0 +1,18 @@
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 87df256..ee81991 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -16513,6 +16513,13 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_perf() {
+ static std::vector<std::unique_ptr<test_case>> make_test_cases_batch() {
+     std::vector<std::unique_ptr<test_case>> test_cases;
+ 
++    // Local regression grid from issue #28111.
++    for (int n : { 1, 2, 3, 4, 5, 8 }) {
++        test_cases.emplace_back(new test_mul_mat_batch_inv(GGML_TYPE_IQ3_S, 17408, 5120, n));
++        test_cases.emplace_back(new test_mul_mat_batch_inv(GGML_TYPE_IQ4_XS, 10240, 5120, n));
++        test_cases.emplace_back(new test_mul_mat_batch_inv(GGML_TYPE_IQ4_XS, 5120, 17408, n));
++    }
++
+     const std::array<int64_t, 2> mk_shapes[] = { { 4096, 4096 }, { 4096, 12288 } };
+     for (ggml_type type_a : { GGML_TYPE_F32,
+                               GGML_TYPE_F16,

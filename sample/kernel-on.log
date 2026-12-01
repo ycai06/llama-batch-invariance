@@ -1,0 +1,32 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 15839 MiB):
+  Device 0: NVIDIA GeForce RTX 5080, compute capability 12.0, VMM: yes, VRAM: 15839 MiB
+Testing 2 devices
+
+Backend 1/2: CUDA0
+  Device description: NVIDIA GeForce RTX 5080
+  Device memory: 15839 MB (14442 MB free)
+
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=1): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=1): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=1): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=2): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=2): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=2): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=3): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=3): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=3): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=4): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=4): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=4): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=5): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=5): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=5): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=8): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=8): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=8): OK
+  18/18 tests passed
+  Backend CUDA0: OK
+Backend 2/2: CPU
+  Skipping
+2/2 backends passed
+OK

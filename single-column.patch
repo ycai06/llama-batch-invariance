@@ -1,0 +1,15 @@
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 7a0691f..f1a3f30 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2236,7 +2236,9 @@ static bool ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor
+     const int cc        = ggml_cuda_info().devices[ctx.device].cc;
+     const int warp_size = ggml_cuda_info().devices[ctx.device].warp_size;
+ 
+-    if (ctx.batch_invariant && ggml_cuda_should_use_mmq(src0->type, cc, /*ne11 =*/ 1, /*n_experts =*/ 0)) {
++    static const bool study_skip_single_col_mmq = getenv("STUDY_SKIP_SINGLE_COL_MMQ") != nullptr;
++    if (!(study_skip_single_col_mmq && ne11 == 1) && ctx.batch_invariant &&
++            ggml_cuda_should_use_mmq(src0->type, cc, /*ne11 =*/ 1, /*n_experts =*/ 0)) {
+         // Force mmq with a pinned tile width and one tile per block (see
+         // ggml_cuda_mul_mat_q and launch_mul_mat_q).
+         ggml_cuda_mul_mat_q(ctx, src0, src1, nullptr, dst, nullptr);

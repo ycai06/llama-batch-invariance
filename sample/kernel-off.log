@@ -1,0 +1,40 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 15839 MiB):
+  Device 0: NVIDIA GeForce RTX 5080, compute capability 12.0, VMM: yes, VRAM: 15839 MiB
+Testing 2 devices
+
+Backend 1/2: CUDA0
+  Device description: NVIDIA GeForce RTX 5080
+  Device memory: 15839 MB (14457 MB free)
+
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=1): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=1): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=1): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=2): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=2): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=2): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=3): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=3): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=3): OK
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=4): OK
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=4): OK
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=4): OK
+[87027/87040 differ, max diff 0.0213966] [CONCAT] ERR = 87027.000000000 > 0.000000000   MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=5): FAIL
+[34102/51200 differ, max diff 1.52588e-05] [CONCAT] ERR = 34102.000000000 > 0.000000000   MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=5): FAIL
+[18448/25600 differ, max diff 3.05176e-05] [CONCAT] ERR = 18448.000000000 > 0.000000000   MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=5): FAIL
+[139242/139264 differ, max diff 0.0249615] [CONCAT] ERR = 139242.000000000 > 0.000000000   MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=8): FAIL
+[81910/81920 differ, max diff 0.019558] [CONCAT] ERR = 81910.000000000 > 0.000000000   MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=8): FAIL
+[40952/40960 differ, max diff 0.0366669] [CONCAT] ERR = 40952.000000000 > 0.000000000   MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=8): FAIL
+  12/18 tests passed
+
+Failing tests:
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=5)
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=5)
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=5)
+  MUL_MAT(type_a=iq3_s,m=17408,k=5120,n=8)
+  MUL_MAT(type_a=iq4_xs,m=10240,k=5120,n=8)
+  MUL_MAT(type_a=iq4_xs,m=5120,k=17408,n=8)
+  Backend CUDA0: FAIL
+Backend 2/2: CPU
+  Skipping
+1/2 backends passed
+FAIL
