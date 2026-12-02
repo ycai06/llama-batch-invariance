@@ -26,17 +26,18 @@ int main(int argc, char **argv) {
     const auto *vocab = llama_model_get_vocab(model);
     const int invariant = std::stoi(argv[2]);
     const int ubatch = std::stoi(argv[3]);
-    const std::string prompt = "Explain in simple terms why the order of additions can affect floating point results. Give one example.";
+    const std::string prompt = std::getenv("STUDY_PROMPT") ? std::getenv("STUDY_PROMPT") : "Explain in simple terms why the order of additions can affect floating point results. Give one example.";
     std::vector<llama_token> input(prompt.size() + 8);
     int n = llama_tokenize(vocab, prompt.data(), prompt.size(), input.data(), input.size(), true, false);
     if (n <= 0) return 1;
     input.resize(n);
 
-    constexpr int generated = 32;
+    const int generated = std::getenv("STUDY_TOKENS") ? std::stoi(std::getenv("STUDY_TOKENS")) : 32;
+    if (generated < 2 || generated > 1024 || n > 4096) return 2;
     for (int rep = 0; rep <= 3; ++rep) {
         auto p = llama_context_default_params();
-        p.n_ctx = 256;
-        p.n_batch = 128;
+        p.n_ctx = std::max(256, n + generated + 8);
+        p.n_batch = std::max(128, n);
         p.n_ubatch = ubatch;
         p.batch_invariant = invariant;
         auto *ctx = llama_init_from_model(model, p);

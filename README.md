@@ -6,7 +6,19 @@ On an RTX 5080, changing the prompt microbatch size from 1 to 8 changed the **fi
 
 This study investigates [llama.cpp issue #28111](https://github.com/ggml-org/llama.cpp/issues/28111) using [draft PR #32081](https://github.com/ggml-org/llama.cpp/pull/32081). GPU kernels can add floating-point values in different orders when batch size changes. A small numerical difference can change greedy output when it alters which token has the highest score. The two tests below measure numerical differences and output differences independently. They do not isolate the specific kernel responsible for the model's first divergent token.
 
-## Results on one desktop GPU
+## Overnight follow-up: a workload-dependent speed improvement
+
+A fixed tile-selection sweep passed **1,952 operator checks** and completed **1,872 measured generations** across a 0.5B model and Qwen3.8-27B UD-Q3_K_XL. Tokens matched across all tested hints and microbatch sizes for each prompt within each model.
+
+On the 27B model, a 2,393-token prompt at microbatch 128 produced its full 128-token response in **7.13 seconds instead of 8.60 seconds**, a **17% reduction** with hint 32. Time to the first token fell from 4.58 to 2.10 seconds. Subsequent token generation was slower; the original setting remained fastest for the tested short prompts. This is a benefit for the measured long-input, short-output workload, not a universal speedup.
+
+Read the [results and limitations](overnight/RESULTS.md), inspect the [published raw evidence](sample/overnight/README.md), or recompute the numbers without a GPU using Python 3.11 or newer:
+
+```sh
+python3 overnight/report.py
+```
+
+## Initial results on one desktop GPU
 
 | Flag | Prompt microbatch | Median first token (ms) | Median decode (tokens/s) |
 |---|---:|---:|---:|
@@ -78,3 +90,9 @@ The final command is expected to exit with failure when batched and serial produ
 ## Attribution
 
 The diagnostic patches target the pinned llama.cpp revision. Its [license](licenses/llama.cpp.txt) is included alongside the [project license](LICENSE).
+
+## Overnight tile-selection search
+
+The [overnight experiment](overnight/README.md) tests three fixed tile-selection candidates against the pinned draft, screens them for numerical consistency, and measures survivors across multiple prompts and microbatch sizes. It runs entirely through local scripts, records every trial, and stops at a configurable deadline.
+
+The [completed experiment report](overnight/RESULTS.md) covers both the small model and the local 27B model. These are preselected settings of the existing kernel selector; this experiment does not generate new kernels.

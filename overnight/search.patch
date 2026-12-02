@@ -1,0 +1,55 @@
+diff --git a/ggml/src/ggml-cuda/mmq.cu b/ggml/src/ggml-cuda/mmq.cu
+index 8d152e1..6c1290c 100644
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -258,7 +258,9 @@ void ggml_cuda_mul_mat_q(
+         if (ctx.batch_invariant) {
+             // Pin the smallest valid tile width regardless of the actual batch size so the
+             // same template instantiation (and thus the same reduction order).
+-            ncols_opt = 1;
++            const char * hint = getenv("STUDY_TILE_HINT");
++            ncols_opt = hint ? std::strtol(hint, nullptr, 10) : 1;
++            GGML_ASSERT(ncols_opt == 1 || ncols_opt == 16 || ncols_opt == 32 || ncols_opt == 64);
+         }
+ 
+         J_best = ggml_cuda_mmq_get_J_best(src0->type, ncols_opt, fallback, cc, smpbo, prec_src1, &nthreads_best);
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 87df256..592906d 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -87,7 +87,10 @@ static void init_tensor_uniform(ggml_tensor * tensor, float min = -1.0f, float m
+         static const size_t n_threads = std::max<size_t>(1, std::min<size_t>(nels/1024, std::min<size_t>(4, N_THREADS/2)));
+ 
+         auto init_thread = [&](size_t start, size_t end) {
+-            thread_local std::default_random_engine gen(std::random_device{}());
++            const char * seed_text = getenv("STUDY_SEED");
++            const unsigned seed = seed_text ? std::strtoul(seed_text, nullptr, 10) : 1234;
++            std::mt19937 gen(seed + unsigned(start) + unsigned(tensor->ne[0]) * 31
++                            + unsigned(tensor->ne[1]) * 17 + unsigned(tensor->type));
+             std::uniform_real_distribution<float> distribution(min, max);
+             for (size_t i = start; i < end; i++) {
+                 data[i] = distribution(gen);
+@@ -16513,6 +16516,23 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_perf() {
+ static std::vector<std::unique_ptr<test_case>> make_test_cases_batch() {
+     std::vector<std::unique_ptr<test_case>> test_cases;
+ 
++    if (getenv("STUDY_GRID")) {
++        const bool heldout = std::string(getenv("STUDY_GRID")) == "heldout";
++        const std::vector<std::array<int64_t, 2>> shapes = heldout
++            ? std::vector<std::array<int64_t, 2>>{{1024, 2048}, {896, 4864}, {2304, 1536}, {5120, 17408}}
++            : std::vector<std::array<int64_t, 2>>{{896, 1024}, {4864, 1024}, {17408, 5120}, {10240, 5120}};
++        const std::vector<int> batches = heldout ? std::vector<int>{3, 7, 15, 31, 63}
++                                                : std::vector<int>{1, 2, 4, 5, 8, 16, 32};
++        for (ggml_type type : {GGML_TYPE_IQ3_S, GGML_TYPE_IQ4_XS}) {
++            for (const auto & shape : shapes) {
++                for (int n : batches) {
++                    test_cases.emplace_back(new test_mul_mat_batch_inv(type, shape[0], shape[1], n));
++                }
++            }
++        }
++        return test_cases;
++    }
++
+     const std::array<int64_t, 2> mk_shapes[] = { { 4096, 4096 }, { 4096, 12288 } };
+     for (ggml_type type_a : { GGML_TYPE_F32,
+                               GGML_TYPE_F16,
