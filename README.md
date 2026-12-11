@@ -6,6 +6,10 @@ On an RTX 5080, changing the prompt microbatch size from 1 to 8 changed the **fi
 
 This study investigates [llama.cpp issue #28111](https://github.com/ggml-org/llama.cpp/issues/28111) using [draft PR #32081](https://github.com/ggml-org/llama.cpp/pull/32081). GPU kernels can add floating-point values in different orders when batch size changes. A small numerical difference can change greedy output when it alters which token has the highest score. The two tests below measure numerical differences and output differences independently. They do not isolate the specific kernel responsible for the model's first divergent token.
 
+## Request-level follow-up
+
+A [held-out selector experiment](overnight/POLICY.md) tested six input lengths and two output budgets on the 0.5B model. Across 432 measured generations the token IDs matched within each workload. Choosing a hint saved only 1.36% against the best fixed hint on the held-out mix.
+
 ## Overnight follow-up: a workload-dependent speed improvement
 
 A fixed tile-selection sweep passed **1,952 operator checks** and completed **1,872 measured generations** across a 0.5B model and Qwen3.8-27B UD-Q3_K_XL. Tokens matched across all tested hints and microbatch sizes for each prompt within each model.
